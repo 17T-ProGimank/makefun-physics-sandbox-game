@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spanwright — build it, break it, fly it</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1d2b3a; font-family: system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  #toolbar {
+    display: flex; align-items: stretch; gap: 10px; padding: 8px 12px;
+    background: linear-gradient(#2c3e50, #22303f); color: #eef3f7; flex-wrap: wrap;
+  }
+  .brand { display: flex; flex-direction: column; justify-content: center; min-width: 150px; }
+  .brand strong { font-size: 22px; letter-spacing: 1px; color: #ffd94d; }
+  .brand span { font-size: 11px; color: #9fb4c6; }
+  .parts { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .part {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    background: #34495e; color: #eef3f7; border: 2px solid #4a6178; border-radius: 8px;
+    padding: 6px 10px; cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  .part em { font-style: normal; font-size: 10px; color: #9fb4c6; }
+  .part.selected { border-color: #ffd94d; background: #4a6178; box-shadow: 0 0 0 2px #ffd94d55; }
+  .part.erase { color: #ffb0a8; }
+  .swatch { width: 22px; height: 8px; border-radius: 4px; display: block; }
+  .swatch-beam { background: #b07a3e; }
+  .swatch-block { background: #c98f3d; }
+  .swatch-wheel { background: #5d6b7a; border-radius: 50%; width: 14px; height: 14px; }
+  .swatch-rope { background: #e8d9a0; height: 3px; }
+  .swatch-balloon { background: #e84c5a; border-radius: 50%; width: 14px; height: 14px; }
+  .swatch-thruster { background: #3d4a5c; border-radius: 50%; width: 12px; height: 12px; }
+  .swatch-ball { background: #4a90d9; border-radius: 50%; width: 14px; height: 14px; }
+  .controls { display: flex; gap: 6px; align-items: center; }
+  .play {
+    background: #27ae60; color: #fff; border: none; border-radius: 8px;
+    padding: 10px 18px; font-size: 16px; font-weight: 800; cursor: pointer;
+  }
+  .mini {
+    background: #34495e; color: #eef3f7; border: 2px solid #4a6178; border-radius: 8px;
+    padding: 8px 10px; cursor: pointer; font-size: 13px;
+  }
+  .stats { display: flex; gap: 16px; align-items: center; margin-left: auto; }
+  .stats div { display: flex; flex-direction: column; }
+  .stats label { font-size: 10px; color: #9fb4c6; letter-spacing: 1px; }
+  .stats strong { font-size: 15px; white-space: nowrap; }
+  #statStars { color: #ffd94d; }
+  #levelTabs { background: #22303f; padding: 0 12px 8px; }
+  .levels { display: flex; gap: 6px; }
+  .level-tab {
+    background: #2c3e50; color: #cfe0ec; border: 2px solid #3a4f63; border-radius: 8px;
+    padding: 6px 14px; cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  .level-tab.selected { border-color: #ffd94d; color: #ffd94d; }
+  #hint {
+    background: #22303f; color: #cfe0ec; font-size: 13px; padding: 6px 14px;
+    border-top: 1px solid #3a4f63;
+  }
+  #stage { flex: 1; display: flex; align-items: center; justify-content: center; background: #1d2b3a; }
+  #game { display: block; touch-action: none; cursor: crosshair; background: #7ec8f2; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="toolbar"></div>
+<div id="levelTabs"></div>
+<div id="hint">Loading Spanwright…</div>
+<div id="stage"><canvas id="game" aria-label="Spanwright: build bridges, towers and flying machines from beams, wheels, ropes, balloons and thrusters, then test them"></canvas></div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
