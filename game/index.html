@@ -52,6 +52,10 @@
     padding: 6px 14px; cursor: pointer; font-size: 13px; font-weight: 600;
   }
   .level-tab.selected { border-color: #ffd94d; color: #ffd94d; }
+  #mission {
+    background: #22303f; color: #ffd94d; font-size: 15px; font-weight: 800;
+    letter-spacing: 0.4px; padding: 6px 14px; border-top: 1px solid #3a4f63;
+  }
   #hint {
     background: #22303f; color: #cfe0ec; font-size: 13px; padding: 6px 14px;
     border-top: 1px solid #3a4f63;
@@ -64,6 +68,7 @@
 <body>
 <div id="toolbar"></div>
 <div id="levelTabs"></div>
+<div id="mission">🎯 MISSION — Get the cart across the gap to the flag</div>
 <div id="hint">Loading Spanwright…</div>
 <div id="stage"><canvas id="game" aria-label="Spanwright: build bridges, towers and flying machines from beams, wheels, ropes, balloons and thrusters, then test them"></canvas></div>
 <p id="status" role="status" aria-live="polite"></p>
