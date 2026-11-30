@@ -1,7 +1,12 @@
 // Spanwright — rendering: sky, hills, ground, and every part drawn with weight
 // (wood grain, steel rims, rope sag, balloon shading, thruster flame, dust).
+// Round 2: the sky, sun and clouds paint full-frame in screen space BEFORE the
+// camera transform; hills, ground, parts and effects draw THROUGH the camera,
+// so structures render ~1.7x larger and fill the frame. The GOAL banner and
+// the screen-shake flash stay in screen space so they are always readable.
 import { WORLD_WIDTH, WORLD_HEIGHT, COLOURS } from './config.js';
 import { makeRandom } from './random.js';
+import { computeCamera, applyCamera, resetCamera } from './camera.js';
 
 const skyRandom = makeRandom(20261129);
 const CLOUDS = Array.from({ length: 6 }, (_, i) => ({
@@ -16,17 +21,34 @@ const HILLS = Array.from({ length: 9 }, (_, i) => ({
 }));
 
 export function drawScene(ctx, world, game, time) {
+  // Screen space: sky, sun and clouds fill the whole canvas, unzoomed.
   drawSky(ctx, time);
+  // World space, through the camera: everything the player builds and breaks.
+  const camera = computeCamera(game);
+  if (game.shake > 0.5) {
+    camera.x += (Math.random() - 0.5) * game.shake;
+    camera.y += (Math.random() - 0.5) * game.shake;
+  }
+  game.camera = camera;
+  applyCamera(ctx, camera);
   drawHills(ctx);
   drawGround(ctx, game.level);
   drawFlag(ctx, game.level, time);
   drawStarLine(ctx, game.level);
   drawCloudLine(ctx, game.level);
+  drawStarCrate(ctx, game);
   drawConstraints(ctx, world);
   drawParticles(ctx, world, time);
   drawEffects(ctx, game);
   drawBuildGhost(ctx, game);
+  // Back to screen space: banner, hint text and the shake flash.
+  resetCamera(ctx);
+  drawGhostHint(ctx, game);
   drawBanner(ctx, game);
+  if (game.shake > 0.5) {
+    ctx.fillStyle = `rgba(255,60,30,${Math.min(0.12, game.shake * 0.01)})`;
+    ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+  }
 }
 
 function drawSky(ctx, time) {
@@ -142,6 +164,38 @@ function drawCloudLine(ctx, level) {
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 16px system-ui, sans-serif';
   ctx.fillText('☁ CLOUD LINE — lift the crate above here ☁', 420, level.cloudLine - 10);
+  ctx.restore();
+}
+
+// The gold star crate on top of the Wrecking Yard tower: a big gold star
+// drawn at the crate's live position, so it stays on the crate as it falls.
+function drawStarCrate(ctx, game) {
+  const star = (game.built || []).find((b) => b.part && b.part.star);
+  if (!star || star.particles.length === 0) return;
+  let x = 0;
+  let y = 0;
+  for (const p of star.particles) {
+    x += p.x;
+    y += p.y;
+  }
+  x /= star.particles.length;
+  y /= star.particles.length;
+  ctx.save();
+  ctx.fillStyle = '#ffd94d';
+  ctx.strokeStyle = '#a86f00';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const angle = -Math.PI / 2 + (i * Math.PI) / 5;
+    const radius = i % 2 === 0 ? 26 : 11;
+    const px = x + Math.cos(angle) * radius;
+    const py = y + Math.sin(angle) * radius;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -281,10 +335,6 @@ function drawEffects(ctx, game) {
     ctx.fillStyle = `rgba(255,${140 + Math.floor(spark.life * 80)},40,${spark.life})`;
     ctx.fillRect(spark.x - 2, spark.y - 2, 4, 4);
   }
-  if (game.shake > 0.5) {
-    ctx.fillStyle = `rgba(255,60,30,${Math.min(0.12, game.shake * 0.01)})`;
-    ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
-  }
 }
 
 function drawBuildGhost(ctx, game) {
@@ -307,6 +357,11 @@ function drawBuildGhost(ctx, game) {
     ctx.fill();
   }
   ctx.restore();
+}
+
+// Screen-space hint, drawn after the camera reset so it is always legible.
+function drawGhostHint(ctx, game) {
+  if (game.mode !== 'build' || !game.ghost) return;
   ctx.fillStyle = '#fff';
   ctx.font = 'bold 13px system-ui, sans-serif';
   ctx.fillText('drag to place — click to drop a part', 24, 700);

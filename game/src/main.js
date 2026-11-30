@@ -1,5 +1,7 @@
 // Spanwright — main: game state, mouse/keyboard input, the loop, goal checks,
 // scoring and stars. Wires physics + parts + levels + render + toolbar together.
+// Round 2: the camera is wired in — mouse input maps through the zoomed view,
+// and snaps/collapses throw twice the dust and sparks with a harder shake.
 import { WORLD_WIDTH, WORLD_HEIGHT, GRID, STEP, snapToGrid, clamp } from './config.js';
 import { PhysicsWorld } from './physics.js';
 import { buildPartsIntoWorld, partCost, totalCost, eraseAt, clampToWorld } from './parts.js';
@@ -8,6 +10,7 @@ import { drawScene } from './render.js';
 import { SoundBank } from './audio.js';
 import { buildToolbar, refreshToolbar, keyForPart } from './toolbar.js';
 import { shotFromUrl, applyShotPreset } from './shots.js';
+import { computeCamera } from './camera.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -38,6 +41,7 @@ class SpanwrightGame {
     this.won = false;
     this.snapWarned = false;
     this.time = 0;
+    this.camera = null;
     this.resetLevel(this.level.id);
   }
 
@@ -179,13 +183,19 @@ class SpanwrightGame {
 
   collectEvents() {
     for (const event of this.world.breakEvents) {
+      // A snap throws twice the debris it used to, and shakes harder.
       this.spawnSpark(event.x, event.y);
-      this.shake = Math.min(12, this.shake + 4);
+      this.spawnSpark(event.x, event.y);
+      this.spawnPuff(event.x, event.y);
+      this.shake = Math.min(18, this.shake + 6);
       this.sounds.snap();
     }
     this.world.breakEvents = [];
     for (const event of this.world.impactEvents) {
+      // A hard landing kicks up a double puff of dust.
       this.spawnPuff(event.x, event.y);
+      this.spawnPuff(event.x, event.y);
+      if (event.strength > 500) this.shake = Math.min(18, this.shake + 3);
       this.sounds.thud(event.strength);
     }
     this.world.impactEvents = [];
@@ -237,12 +247,7 @@ class SpanwrightGame {
   }
 
   draw() {
-    ctx.save();
-    if (this.shake > 0.5) {
-      ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
-    }
     drawScene(ctx, this.world, this, this.time);
-    ctx.restore();
   }
 }
 
@@ -257,11 +262,16 @@ function fitCanvas() {
   canvas.style.height = `${Math.floor(WORLD_HEIGHT * scale)}px`;
 }
 
+// Mouse position in world coords: the canvas shows a zoomed camera view, so
+// screen pixels map through the camera (divide by zoom, add the view origin).
 function canvasPoint(event) {
   const rect = canvas.getBoundingClientRect();
+  const camera = computeCamera(game);
+  const sx = ((event.clientX - rect.left) / rect.width) * WORLD_WIDTH;
+  const sy = ((event.clientY - rect.top) / rect.height) * WORLD_HEIGHT;
   return {
-    x: ((event.clientX - rect.left) / rect.width) * WORLD_WIDTH,
-    y: ((event.clientY - rect.top) / rect.height) * WORLD_HEIGHT,
+    x: camera.x + sx / camera.zoom,
+    y: camera.y + sy / camera.zoom,
   };
 }
 

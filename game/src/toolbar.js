@@ -1,5 +1,7 @@
 // Spanwright — toolbar: the DOM bar above the canvas. Part buttons, budget,
 // score, level tabs and the big PLAY / STOP control, all wired to the game.
+// Round 2: the level's challenge also shows as a prominent one-line mission
+// label under the toolbar, so the goal is readable at a glance in every shot.
 import { COSTS, PART_KEYS, PART_NAMES } from './config.js';
 import { LEVELS } from './levels.js';
 
@@ -100,6 +102,8 @@ export function refreshToolbar(game) {
   set('statBudget', `${game.spent} / ${game.level.budget} pts`);
   set('statScore', String(game.score));
   set('statStars', '★'.repeat(game.stars) + '☆'.repeat(3 - game.stars));
+  const mission = document.getElementById('mission');
+  if (mission) mission.textContent = `🎯 MISSION — ${game.level.goal}`;
   const hint = document.getElementById('hint');
   if (hint) {
     hint.textContent = game.mode === 'test'

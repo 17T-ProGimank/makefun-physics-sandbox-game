@@ -8,6 +8,14 @@ export const STEP = 1 / 60;
 export const SUBSTEPS = 2;
 export const CONSTRAINT_PASSES = 8;
 
+// Round 2 camera: zoom into the build zone instead of showing the whole world,
+// so structures fill the frame. FOCUS is the build-zone box in world coords;
+// ZOOM is how much larger it renders on the 1280x720 canvas.
+export const CAMERA = {
+  ZOOM: 1.7,
+  FOCUS: { x1: 380, y1: 360, x2: 980, y2: 720 },
+};
+
 export const COSTS = {
   beam: 1,
   rope: 1,
