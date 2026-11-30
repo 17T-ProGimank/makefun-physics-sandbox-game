@@ -1,4 +1,4 @@
-// Spanwright — the hand-in program (Node 22, standard library only).
+// Spanwright round 2 — the hand-in program (Node 22, standard library only).
 // It copies this repository's game/ and screenshots/ into /output (or
 // MAKEFUN_OUTPUT_DIR outside the grader) and writes /output/dossier.json
 // with buildDossier from the kit's vendored library, vendor/makefun-game.ts.
